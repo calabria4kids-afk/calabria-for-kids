@@ -154,7 +154,7 @@ footer .btn{background:var(--orange);color:#fff}
 <h2>Album da colorare</h2>
 <p class="sub">Un album per ogni episodio, in PDF da stampare. Ogni album costa 2,50 €. Quelli degli episodi successivi arriveranno presto.</p>
 <div class="grid alb" id="albs"></div>
-<p class="note" id="paidNote">I PDF si sbloccano dopo il pagamento, quando PayPal ti riporta su questa pagina.</p>
+<p class="note" id="paidNote">Dopo il pagamento ricevi il PDF da scaricare: i download si attivano solo al ritorno da PayPal.</p>
 </div></section>
 </main>
 
@@ -177,10 +177,10 @@ const EPISODES = [
  {title:"Brunello, Sirio e il segno del fabbro", place:"Serra San Bruno e Mongiana", url:"https://www.youtube.com/watch?v=-lZVlnhzMts", img:"ep07"}
 ];
 const ALBUMS = [
- {title:"La Pietra del Castello", place:"Pizzo", icon:"🏰", pay:"", pdf:"Calabria-da-colorare.pdf"},
- {title:"Cacio-caccia!", place:"Sila", icon:"🧀", pay:"", pdf:"Calabria-da-colorare-Ep2-Sila.pdf"},
- {title:"Il segreto delle cipolle", place:"Tropea", icon:"🧅", pay:"", pdf:"Calabria-da-colorare-Ep3-Tropea.pdf"},
- {title:"La lamina orfica", place:"Vibo Valentia", icon:"✨", pay:"", pdf:"Calabria-da-colorare-Ep4-Vibo.pdf"}
+ {title:"La Pietra del Castello", place:"Pizzo", icon:"🏰", pay:"", pdf:""},
+ {title:"Cacio-caccia!", place:"Sila", icon:"🧀", pay:"", pdf:""},
+ {title:"Il segreto delle cipolle", place:"Tropea", icon:"🧅", pay:"", pdf:""},
+ {title:"La lamina orfica", place:"Vibo Valentia", icon:"✨", pay:"", pdf:""}
 ];
 const PRICE = 2.5;
 const PAYMENT_URL = "https://www.paypal.com/ncp/payment/FCVCM2FHPK4GG";
