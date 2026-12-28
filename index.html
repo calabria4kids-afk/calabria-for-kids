@@ -177,10 +177,10 @@ const EPISODES = [
  {title:"Brunello, Sirio e il segno del fabbro", place:"Serra San Bruno e Mongiana", url:"https://www.youtube.com/watch?v=-lZVlnhzMts", img:"ep07"}
 ];
 const ALBUMS = [
- {title:"La Pietra del Castello", place:"Pizzo", icon:"🏰", pay:"", pdf:""},
- {title:"Cacio-caccia!", place:"Sila", icon:"🧀", pay:"", pdf:""},
- {title:"Il segreto delle cipolle", place:"Tropea", icon:"🧅", pay:"", pdf:""},
- {title:"La lamina orfica", place:"Vibo Valentia", icon:"✨", pay:"", pdf:""}
+ {title:"La Pietra del Castello", place:"Pizzo", icon:"🏰", pay:"", pdf:"https://drive.google.com/file/d/1LpYqb1H9bxb6_HpXg3BipofXgREl2_Pa/view?usp=drive_link"},
+ {title:"Cacio-caccia!", place:"Sila", icon:"🧀", pay:"", pdf:"https://drive.google.com/file/d/1GvDJ98WkXmrAhw6VNQ1IkX8qIuUIpQ0b/view?usp=drive_link"},
+ {title:"Il segreto delle cipolle", place:"Tropea", icon:"🧅", pay:"", pdf:"https://drive.google.com/file/d/1mzROhdZMtSAZi7_hqsO9-sqa3qdHESFA/view?usp=drive_link"},
+ {title:"La lamina orfica", place:"Vibo Valentia", icon:"✨", pay:"", pdf:"https://drive.google.com/file/d/1098Lluz9f_suaQ3vxp2oMeq6wA46OjzA/view?usp=drive_link"}
 ];
 const PRICE = 2.5;
 const PAYMENT_URL = "https://www.paypal.com/ncp/payment/FCVCM2FHPK4GG";
@@ -269,7 +269,7 @@ let unlocked=[];try{unlocked=JSON.parse(localStorage.getItem("cfk-unlocked")||"[
 const save=()=>{try{localStorage.setItem("cfk-cart",JSON.stringify(cart))}catch(e){}};
 const paidReturn=()=>{const q=new URLSearchParams(location.search);return q.get("paid")===PAID_TOKEN||(q.get("st")==="Completed"&&q.has("tx"))};
 if(paidReturn()){unlocked=ALBUMS.map((_,i)=>i);try{localStorage.setItem("cfk-unlocked",JSON.stringify(unlocked))}catch(e){};try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){};const n=$("#paidNote");if(n)n.textContent="Grazie per il pagamento! Ora puoi scaricare i tuoi PDF qui sotto.";}
-const pdfBtn=(a,i,label)=>(unlocked.includes(i)&&a.pdf)?`<a class="btn" href="${esc(a.pdf)}" target="_blank" rel="noopener" download>${label}</a>`:"";
+const pdfBtn=(a,i,label)=>(unlocked.includes(i)&&a.pdf)?`<a class="btn" href="${esc(a.pdf)}" target="_blank" rel="noopener"${/^https?:/.test(a.pdf)?"":" download"}>${label}</a>`:"";
 function renderAlbums(){$("#albs").innerHTML=ALBUMS.map((a,i)=>{const link=payFor(i);return `<article class="card alb"><div class="cover">${a.icon}<small>Da colorare</small></div><h3>${esc(a.title)}</h3><p class="place">${esc(a.place)} · PDF da stampare</p><div class="price">${eur(PRICE)}</div><div class="cardacts">${link?`<a class="btn alt" href="${esc(link)}" target="_blank" rel="noopener" data-pay="${i}">Paga</a>`:""}<button class="btn" data-add="${i}" ${cart.includes(i)?"disabled":""}>${cart.includes(i)?"Nel carrello":"Aggiungi"}</button>${pdfBtn(a,i,"Scarica PDF")}</div></article>`}).join("")}
 function renderCart(){
  $("#cnt").textContent=cart.length;
