@@ -154,7 +154,8 @@ footer .btn{background:var(--orange);color:#fff}
 <h2>Album da colorare</h2>
 <p class="sub">Un album per ogni episodio, in PDF da stampare. Ogni album costa 2,50 €. Quelli degli episodi successivi arriveranno presto.</p>
 <div class="grid alb" id="albs"></div>
-<p class="note" id="paidNote">Dopo il pagamento ricevi il PDF da scaricare: i download si attivano solo al ritorno da PayPal.</p>
+<p class="note" id="paidNote">Dopo il pagamento ricevi un codice unico: inseriscilo qui per scaricare il tuo album (un solo download per codice).</p>
+<div id="codeBox" hidden style="margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--sky)"><b>Inserisci il codice ricevuto dopo il pagamento</b><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="codeIn" type="text" placeholder="Es. CFK-XXXX" autocomplete="off" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;flex:1;min-width:160px"><button class="btn" id="codeGo">Scarica il PDF</button></div><p class="note" id="codeMsg" style="margin:8px 0 0"></p></div>
 </div></section>
 </main>
 
@@ -177,14 +178,15 @@ const EPISODES = [
  {title:"Brunello, Sirio e il segno del fabbro", place:"Serra San Bruno e Mongiana", url:"https://www.youtube.com/watch?v=-lZVlnhzMts", img:"ep07"}
 ];
 const ALBUMS = [
- {title:"La Pietra del Castello", place:"Pizzo", icon:"🏰", pay:"", pdf:"https://drive.google.com/file/d/1LpYqb1H9bxb6_HpXg3BipofXgREl2_Pa/view?usp=drive_link"},
- {title:"Cacio-caccia!", place:"Sila", icon:"🧀", pay:"", pdf:"https://drive.google.com/file/d/1GvDJ98WkXmrAhw6VNQ1IkX8qIuUIpQ0b/view?usp=drive_link"},
- {title:"Il segreto delle cipolle", place:"Tropea", icon:"🧅", pay:"", pdf:"https://drive.google.com/file/d/1mzROhdZMtSAZi7_hqsO9-sqa3qdHESFA/view?usp=drive_link"},
- {title:"La lamina orfica", place:"Vibo Valentia", icon:"✨", pay:"", pdf:"https://drive.google.com/file/d/1098Lluz9f_suaQ3vxp2oMeq6wA46OjzA/view?usp=drive_link"}
+ {title:"La Pietra del Castello", place:"Pizzo", icon:"🏰", pay:"", pdf:""},
+ {title:"Cacio-caccia!", place:"Sila", icon:"🧀", pay:"", pdf:""},
+ {title:"Il segreto delle cipolle", place:"Tropea", icon:"🧅", pay:"", pdf:""},
+ {title:"La lamina orfica", place:"Vibo Valentia", icon:"✨", pay:"", pdf:""}
 ];
 const PRICE = 2.5;
 const PAYMENT_URL = "https://www.paypal.com/ncp/payment/FCVCM2FHPK4GG";
 const PAID_TOKEN = "cfk-paid-2026";
+const CODES_URL = "";
 
 const $=s=>document.querySelector(s), eur=n=>n.toFixed(2).replace(".",",")+" €";
 const ytId=u=>{const m=(u||"").match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m&&m[1]};
@@ -268,8 +270,29 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem("cfk-cart")||"[]")}catch(e)
 let unlocked=[];try{unlocked=JSON.parse(localStorage.getItem("cfk-unlocked")||"[]")}catch(e){}
 const save=()=>{try{localStorage.setItem("cfk-cart",JSON.stringify(cart))}catch(e){}};
 const paidReturn=()=>{const q=new URLSearchParams(location.search);return q.get("paid")===PAID_TOKEN||(q.get("st")==="Completed"&&q.has("tx"))};
-if(paidReturn()){unlocked=ALBUMS.map((_,i)=>i);try{localStorage.setItem("cfk-unlocked",JSON.stringify(unlocked))}catch(e){};try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){};const n=$("#paidNote");if(n)n.textContent="Grazie per il pagamento! Ora puoi scaricare i tuoi PDF qui sotto.";}
+if(paidReturn()){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){};const n=$("#paidNote");if(n)n.textContent="Grazie per il pagamento! Inserisci il codice unico che ti è stato consegnato per scaricare il tuo album.";const b=$("#codeBox");if(b)b.hidden=false;}
 const pdfBtn=(a,i,label)=>(unlocked.includes(i)&&a.pdf)?`<a class="btn" href="${esc(a.pdf)}" target="_blank" rel="noopener"${/^https?:/.test(a.pdf)?"":" download"}>${label}</a>`:"";
+if($("#codeGo"))$("#codeGo").onclick=async()=>{
+ const msg=$("#codeMsg"),code=($("#codeIn").value||"").trim();
+ if(!code){msg.textContent="Inserisci il codice ricevuto dopo il pagamento.";return}
+ if(!CODES_URL){msg.textContent="Servizio di consegna non ancora attivato.";return}
+ msg.textContent="Verifica del codice…";
+ try{
+  const r=await fetch(CODES_URL+"?action=redeem&code="+encodeURIComponent(code),{cache:"no-store"});
+  const d=await r.json();
+  if(!d.ok){msg.textContent=d.error||"Codice non valido.";return}
+  const dl=await fetch(CODES_URL+"?action=download&token="+encodeURIComponent(d.token),{cache:"no-store"});
+  const f=await dl.json();
+  if(!f.ok){msg.textContent=f.error||"Download non riuscito.";return}
+  const bin=atob(f.data),bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+  const a=document.createElement("a");a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  msg.textContent="Download avviato: "+ALBUMS[d.album].title+". Questo codice è valido per un solo download.";
+  $("#codeIn").value="";
+ }catch(err){msg.textContent="Errore di connessione, riprova."}
+};
 function renderAlbums(){$("#albs").innerHTML=ALBUMS.map((a,i)=>{const link=payFor(i);return `<article class="card alb"><div class="cover">${a.icon}<small>Da colorare</small></div><h3>${esc(a.title)}</h3><p class="place">${esc(a.place)} · PDF da stampare</p><div class="price">${eur(PRICE)}</div><div class="cardacts">${link?`<a class="btn alt" href="${esc(link)}" target="_blank" rel="noopener" data-pay="${i}">Paga</a>`:""}<button class="btn" data-add="${i}" ${cart.includes(i)?"disabled":""}>${cart.includes(i)?"Nel carrello":"Aggiungi"}</button>${pdfBtn(a,i,"Scarica PDF")}</div></article>`}).join("")}
 function renderCart(){
  $("#cnt").textContent=cart.length;
