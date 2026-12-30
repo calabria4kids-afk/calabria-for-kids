@@ -186,7 +186,7 @@ const ALBUMS = [
 ];
 const PRICE = 2.5;
 // Set this to the deployed Cloudflare Worker URL after setup. Never put PayPal secrets here.
-const PAYMENT_API_BASE = "";
+const PAYMENT_API_BASE = "https://calabria-for-kids-payments.calabria4kids.workers.dev";
 
 const $=s=>document.querySelector(s), eur=n=>n.toFixed(2).replace(".",",")+" €";
 const ytId=u=>{const m=(u||"").match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m&&m[1]};
